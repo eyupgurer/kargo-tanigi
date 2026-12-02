@@ -1,0 +1,8 @@
+.env
+*.db
+__pycache__/
+.venv/
+.pio/
+veri/
+gizli.h
+.DS_Store

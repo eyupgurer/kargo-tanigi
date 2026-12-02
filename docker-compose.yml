@@ -1,0 +1,25 @@
+# Tum sunucu tarafini tek komutla calistirir:  docker compose up --build
+#   - mosquitto : MQTT sunucusu (ESP32 buraya baglanir, port 1883)
+#   - sunucu    : Python servisi + veritabani + web paneli (http://localhost:8000)
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  sunucu:
+    build: ./server
+    env_file: ./server/.env
+    environment:
+      MQTT_HOST: mosquitto
+      DB_PATH: /veri/kargo.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./veri:/veri
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
